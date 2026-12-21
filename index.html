@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Phasing · MUK Labs</title>
+  <meta name="description" content="Hear two loops drift apart on a pair of tape machines. Play the piano, record a sound or use MIDI.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><img src="assets/mark.svg" alt="" width="44" height="36">Phasing</h1>
+      <div class="tools">
+        <button id="help" class="bare"><i data-icon="help"></i>How to use</button>
+        <span class="divider"></span>
+        <button id="expand" class="bare icon-button" title="Enter fullscreen" aria-label="Enter fullscreen"><i data-icon="expand"></i></button>
+      </div>
+    </header>
+
+    <div class="machines">
+      <section class="deck a" aria-labelledby="title-a">
+        <div class="deck-top">
+          <h2 id="title-a"><span class="light"></span>Tape A</h2>
+          <button class="mute bare icon-button" title="Mute Tape A" aria-label="Mute Tape A" aria-pressed="false"><i data-icon="sound"></i></button>
+        </div>
+        <div class="mechanism" aria-hidden="true"></div>
+        <div class="deck-bottom">
+          <span class="fixed"><i data-icon="lock"></i>Fixed speed</span>
+          <div class="vents" aria-hidden="true"></div>
+          <span class="readout">1.000×</span>
+        </div>
+      </section>
+      <section class="deck b" aria-labelledby="title-b">
+        <div class="deck-top">
+          <h2 id="title-b"><span class="light"></span>Tape B</h2>
+          <button class="mute bare icon-button" title="Mute Tape B" aria-label="Mute Tape B" aria-pressed="false"><i data-icon="sound"></i></button>
+        </div>
+        <div class="mechanism" aria-hidden="true"></div>
+        <div class="deck-bottom">
+          <label for="speed">Speed</label>
+          <div class="speed-controls">
+            <button id="slower" class="step" title="Decrease by 0.001" aria-label="Decrease Tape B speed"><i data-icon="minus"></i></button>
+            <div class="slider"><input id="speed" type="range" min="950" max="1050" value="1010" step="1" aria-label="Tape B speed"></div>
+            <button id="faster" class="step" title="Increase by 0.001" aria-label="Increase Tape B speed"><i data-icon="plus"></i></button>
+          </div>
+          <button class="readout bare" id="rate" title="Match Tape A speed" aria-label="Match Tape A speed">1.010×</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="console" aria-label="Loop editor">
+      <div class="source-row">
+        <div class="picker">
+          <i data-icon="music"></i><span id="source-name">Piano pattern</span><i data-icon="down"></i>
+          <select id="source" aria-label="Choose a loop"></select>
+        </div>
+        <div class="sources">
+          <button id="record"><span class="dot"></span>Record</button>
+          <button id="piano"><i data-icon="keys"></i>Piano / MIDI</button>
+          <button id="open" title="Import audio file"><i data-icon="upload"></i>Import</button>
+          <input id="file" type="file" accept="audio/*" hidden>
+        </div>
+      </div>
+      <button id="route" hidden title="Stop external playback and use the built-in piano"><i data-icon="midi"></i>Playing through <span id="route-name"></span><i data-icon="close"></i></button>
+      <p class="error" id="error" role="alert" hidden></p>
+      <div class="editor">
+        <div class="timeline" id="timeline">
+          <canvas id="wave" aria-label="Loop waveform. Drag to select a section, or edit Start and End below."></canvas>
+          <div class="head a" hidden></div><div class="head b" hidden></div>
+          <div class="handle start" role="slider" tabindex="0" aria-label="Loop start" data-edge="start"><span></span></div>
+          <div class="handle end" role="slider" tabindex="0" aria-label="Loop end" data-edge="end"><span></span></div>
+        </div>
+        <div id="ruler" aria-hidden="true"></div>
+      </div>
+      <div class="transport">
+        <div class="playback">
+          <button id="play" class="primary" disabled><i data-icon="play"></i>Play</button>
+          <button id="sync" title="Restart both tapes together (R)"><i data-icon="sync"></i>Re-sync</button>
+        </div>
+        <div class="trim">
+          <label>Start <span class="time"><input id="start" type="number" step="0.001" value="0.000" inputmode="decimal">s</span></label>
+          <label>End <span class="time"><input id="end" type="number" step="0.001" value="2.400" inputmode="decimal">s</span></label>
+          <button class="bare icon-button" id="all" title="Select full take" aria-label="Select full take"><i data-icon="fit"></i></button>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div class="stats">
+        <span><i data-icon="loop"></i>Loop <output id="length">2.400 s</output></span>
+        <span class="divider"></span>
+        <span><i data-icon="phase"></i>Phase offset <output id="offset">0 ms</output></span>
+      </div>
+      <div class="volume"><i data-icon="sound"></i><input id="volume" type="range" aria-label="Master volume" min="0" max="100" value="75"></div>
+    </footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-top"><h2 id="guide-title">How to use Phasing</h2><button class="close bare icon-button" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div class="instructions">
+      <p>Two tape machines play the same loop. Tape A holds the pulse. At 1.010×, Tape B gains 10 milliseconds every second.</p>
+      <h3>Listen for a new rhythm</h3>
+      <p>Press <b>Play</b>. Follow the orange and blue lines as the notes separate. When you hear a pattern you like, click the speed number on Tape B to match Tape A and hold that offset. Use the speaker buttons to hear either part alone.</p>
+      <p>Move the slider or use <b>−</b> and <b>+</b> for small changes. <b>Re-sync</b> returns both tapes to the start at their current speeds. The offset shows the shortest distance between them. A positive value means B is ahead.</p>
+      <h3>Make your own loop</h3>
+      <p>Record a sound, import audio or play a phrase on the piano. Drag across the waveform to select a section. Fine-tune the handles with the arrow keys or type the times in seconds. Use the bracket button to select the full take.</p>
+      <p>Audio changes pitch with speed. Choose <b>Piano pattern (MIDI)</b> to hear the same notes at a constant pitch. Use <b>Connect MIDI</b> in the piano panel for a hardware keyboard or an external instrument.</p>
+      <p class="hint">Space plays or pauses. R re-syncs. Your takes stay in this tab and disappear when you reload it.</p>
+      <p class="hint"><a href="https://github.com/MUK-Labs/Phasing" target="_blank" rel="noopener">MUK Labs · Phasing</a> uses Alexander Holm’s <a href="https://github.com/MUK-Labs/Phasing/blob/main/assets/CREDITS.md" target="_blank" rel="noopener">Salamander Grand Piano samples</a>.</p>
+    </div>
+  </dialog>
+  <dialog id="capture" aria-labelledby="capture-title">
+    <div class="dialog-top"><h2 id="capture-title">Record audio</h2><button class="close bare icon-button" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div id="instrument" hidden>
+      <div id="keyboard" aria-label="On-screen piano"></div>
+      <div class="midi-row">
+        <button id="connect"><i data-icon="midi"></i>Connect MIDI</button>
+        <div id="devices" hidden>
+          <label>Input<select id="input"></select></label>
+          <label>Playback<select id="output"></select></label>
+        </div>
+      </div>
+      <p class="hint" id="midi-info">Play the keys above, use your computer keyboard or connect a MIDI device.</p>
+    </div>
+    <div id="microphone">
+      <p class="hint">Allow microphone access to record up to 60 seconds. Audio stays in this tab.</p>
+      <canvas id="monitor" width="900" height="112" aria-label="Microphone input"></canvas>
+    </div>
+    <p id="status" role="status"></p>
+    <p id="capture-error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <span class="counter">0:00.0</span>
+      <button id="cancel">Cancel</button><button id="take" class="primary"></button>
+    </div>
+  </dialog>
+</body>
+</html>
